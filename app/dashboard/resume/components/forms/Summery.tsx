@@ -40,8 +40,17 @@ const Summery = ({ enabledNext }: PersonalDetailProps) => {
             setAiGeneratedSummaryList(parsedData)
             console.log(result.response.text())
 
-        } catch (error) {
-            console.log("Error generating prompt", error)
+        } catch (error: any) {
+            const errMsg = error?.message || error.toString();
+
+            // Detect Google Generative AI overload
+            if (errMsg.includes('503') && errMsg.toLowerCase().includes('overloaded')) {
+                toast.error("The AI model is overloaded right now. Please try again later.");
+            } else {
+                // Handle other errors
+                toast.error("Something went wrong generating the summary.");
+                console.error(error);
+            }
         } finally {
             setLoading(false)
         }

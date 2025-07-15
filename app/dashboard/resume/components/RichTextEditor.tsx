@@ -12,8 +12,12 @@ const prompt = `
   Position title: {positionTitle}.
   Based on the position title, generate 5-7 bullet points for my experience that would be included in a resume.
   It is very important that the response is NOT in JSON format or any kind of data structure—ONLY return HTML list items (<li>) without any "experience" labels or references to "experience level."
-  Each bullet point should be wrapped in <li> tags, and the result should be ready for display inside an unordered list (<ul>).
-  Do not include any extra text, just the <li> tags.
+    Return ONLY an unordered list of bullet points in HTML.  
+    Each point MUST be wrapped in <li> tags.
+    Do NOT return JSON or any other structure.  
+    ONLY return:
+    <li>...</li>
+    <li>...</li>
 `;
 
 
@@ -30,11 +34,30 @@ const RichTextEditor = ({ onRichTextEditorChange, index, defaultValue }: RichTex
         }
         setLoading(true)
         const PROMPT = prompt.replace('{positionTitle}', resumeInfo?.experience[index].title);
-        const result = await AIChatSession.sendMessage(PROMPT)
-        console.log(result.response.text());
-        const resp = result.response.text()
-        setValue(resp.replace('[', '').replace(']', ''));
-        setLoading(false);
+
+        try {
+            const result = await AIChatSession.sendMessage(PROMPT)
+            const text = await result.response.text()
+
+            // Since your prompt specifies <li> output, wrap in <ul>:
+            const cleanText = `${text}`
+
+            setValue(cleanText);
+            onRichTextEditorChange(cleanText)
+        } catch (error: any) {
+            const errMsg = error?.message || error.toString();
+
+            // Detect Google Generative AI overload
+            if (errMsg.includes('503') && errMsg.toLowerCase().includes('overloaded')) {
+                toast.error("The AI model is overloaded right now. Please try again later.");
+            } else {
+                // Handle other errors
+                toast.error("Something went wrong generating the summary.");
+                console.error(error);
+            }
+        } finally {
+            setLoading(false);
+        }
     }
 
     return (

@@ -49,11 +49,13 @@ const Experience = () => {
         setExperienceList(experienceList => experienceList.slice(0, -1))
     }
 
-    const handleRichTextEditor = (event: React.ChangeEvent<HTMLInputElement>, name: string, index: number) => {
-        const newEntries = experienceList.slice()
-        newEntries[index][name] = event.target.value
+    const handleRichTextEditor = (value: string, name: string, index: number) => {
+        console.log(value)
+        const newEntries = [...experienceList]
+        newEntries[index][name] = value
         setExperienceList(newEntries)
     }
+
     useEffect(() => {
         setResumeInfo({
             ...resumeInfo,
@@ -116,7 +118,11 @@ const Experience = () => {
                                 <Input type="date" name="endDate" defaultValue={item.endDate} onChange={(event) => handleChange(index, event)} />
                             </div>
                             <div className='col-span-2'>
-                                <RichTextEditor defaultValue={item.workSummery} index={index} onRichTextEditorChange={(event) => handleRichTextEditor(event, 'workSummery', index)} />
+                                <RichTextEditor
+                                    defaultValue={item.workSummery}
+                                    index={index}
+                                    onRichTextEditorChange={(value) => handleRichTextEditor(value, 'workSummery', index)}
+                                />
                             </div>
                         </div>
                     </div>
